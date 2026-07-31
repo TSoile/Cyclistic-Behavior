@@ -35,6 +35,19 @@ Analyze historical bike-share trip data to answer the following question:
 
 ---
 
+## Note
+
+The cleaned dataset (`cyclistic_cleaned_final.csv`) is not included in this repository because it exceeds GitHub's file size limit. It can be recreated by running `01_data_cleaning.py` using the original Divvy trip datasets.
+
+## Running the Project
+
+1. Download the original Divvy trip datasets.
+2. Place the CSV files inside the `Data` folder.
+3. Run `01_data_cleaning.py`.
+4. Run `02_eda.py`.
+5. Run `03_tableau_export.py`.
+6. Open the Tableau workbook to explore the dashboard.
+
 ## Project Workflow
 
 ### 1. Data Cleaning
