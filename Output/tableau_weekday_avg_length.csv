@@ -1,0 +1,15 @@
+﻿day_of_week;member_casual;avg_ride_length
+Monday;casual;19,68
+Monday;member;11,76
+Tuesday;casual;17,6
+Tuesday;member;11,84
+Wednesday;casual;16,33
+Wednesday;member;11,62
+Thursday;casual;17,42
+Thursday;member;11,72
+Friday;casual;19,59
+Friday;member;12,14
+Saturday;casual;22,31
+Saturday;member;13,29
+Sunday;casual;23,06
+Sunday;member;13,44
