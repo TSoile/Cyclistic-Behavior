@@ -1,2 +1,8 @@
-Data/
+Data/*
+!Data/README.md
+
 Output/cyclistic_cleaned_final.csv
+
+.vs/
+__pycache__/
+*.pyc
