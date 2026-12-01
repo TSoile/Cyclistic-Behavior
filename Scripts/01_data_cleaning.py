@@ -32,7 +32,7 @@ def main() -> None:
         )
 
     print(f"Found {len(csv_files)} CSV file(s).")
-    frames = [pd.read_csv(file) for file in csv_files]
+    frames = [pd.read_csv(file, usecols=sorted(REQUIRED_COLUMNS)) for file in csv_files]
     df = pd.concat(frames, ignore_index=True)
 
     missing_columns = REQUIRED_COLUMNS.difference(df.columns)
