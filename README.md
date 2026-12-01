@@ -16,7 +16,7 @@ The main question is:
 ## Dataset
 
 - **Source:** [Divvy Trip Data](https://divvy-tripdata.s3.amazonaws.com/index.html)
-- **Scale:** Approximately 5.4 million trips across the 12-month period used in the original analysis.
+- **Current sample:** 9 monthly files covering April–December 2020 (3,114,796 raw trips). After the documented cleaning rules, 3,057,279 trips remained.
 - **Input format:** Monthly CSV files.
 
 The original trip files are not included in this repository. Download the required monthly CSV files and place them in the \`Data/\` folder. See [Data/README.md](Data/README.md).
@@ -130,6 +130,37 @@ The Tableau export script creates aggregated CSV files for:
 - Average ride duration by weekday, month, and hour.
 
 The Tableau workbook and dashboard preview are available in the \`Tableau/\` folder.
+
+
+## Results from the currently available sample
+
+The following results were calculated from the nine uploaded monthly files (April–December 2020), after applying the cleaning rules above:
+
+| Metric | Result |
+|---|---:|
+| Raw trips loaded | 3,114,796 |
+| Exact duplicate rows removed | 0 |
+| Duplicate ride IDs removed | 209 |
+| Invalid/missing timestamps removed | 0 |
+| Trips outside the 1–1,440 minute duration range removed | 57,308 |
+| Final cleaned trips | 3,057,279 |
+
+### Member vs. casual riders
+
+| Customer type | Trips | Share of trips | Average ride duration |
+|---|---:|---:|---:|
+| Casual | 1,296,915 | 42.42% | 37.38 minutes |
+| Member | 1,760,364 | 57.58% | 16.12 minutes |
+
+### Initial behavioral observations
+
+- Members account for the larger share of trips overall.
+- Casual riders have a substantially longer average ride duration.
+- Casual ride counts exceed member ride counts on Saturdays and Sundays in this sample; member ride counts are higher on each weekday.
+- Both customer groups have their highest trip count at 17:00.
+- August has the highest monthly trip volume in the available period.
+
+**Important context:** These records cover April–December 2020, during the COVID-19 period. This nine-month sample cannot establish a full-year seasonal pattern or be treated as representative of normal years. The observations are descriptive and do not establish why customers choose a membership type.
 
 ## Business questions to investigate
 
