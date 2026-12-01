@@ -16,14 +16,16 @@ The main question is:
 ## Dataset
 
 - **Source:** [Divvy Trip Data](https://divvy-tripdata.s3.amazonaws.com/index.html)
-- **Current sample:** 9 monthly files covering April–December 2020 (3,114,796 raw trips). After the documented cleaning rules, 3,057,279 trips remained.
+- **Period analyzed:** April 2020–March 2021 (12 consecutive monthly files).
+- **Raw trips loaded:** 3,489,748.
+- **Cleaned trips retained:** 3,426,550.
 - **Input format:** Monthly CSV files.
 
-The original trip files are not included in this repository. Download the required monthly CSV files and place them in the \`Data/\` folder. See [Data/README.md](Data/README.md).
+The original trip files are not included in this repository. Download the required monthly CSV files and place them in the `Data/` folder. See [Data/README.md](Data/README.md).
 
 ## Repository structure
 
-\`\`\`text
+```text
 Cyclistic-Behavior/
 ├── Data/
 │   └── README.md
@@ -40,53 +42,53 @@ Cyclistic-Behavior/
 ├── .gitignore
 ├── README.md
 └── requirements.txt
-\`\`\`
+```
 
 ## Getting started
 
 ### 1. Clone the repository
 
-\`\`\`bash
+```bash
 git clone https://github.com/TSoile/Cyclistic-Behavior.git
 cd Cyclistic-Behavior
-\`\`\`
+```
 
 ### 2. Create and activate a virtual environment
 
 **Windows (PowerShell):**
 
-\`\`\`powershell
+```powershell
 python -m venv .venv
-.venv\\Scripts\\Activate.ps1
-\`\`\`
+.venv\Scripts\Activate.ps1
+```
 
 **macOS / Linux:**
 
-\`\`\`bash
+```bash
 python3 -m venv .venv
 source .venv/bin/activate
-\`\`\`
+```
 
 ### 3. Install dependencies
 
-\`\`\`bash
+```bash
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-\`\`\`
+```
 
 ### 4. Add the source data
 
-Download the monthly Divvy trip CSV files and place them directly inside \`Data/\`. Keep the original CSV files unchanged.
+Download the monthly Divvy trip CSV files and place them directly inside `Data/`. Keep the original CSV files unchanged.
 
 ### 5. Run the analysis pipeline
 
 Run these commands from the repository root, in order:
 
-\`\`\`bash
+```bash
 python Scripts/01_data_cleaning.py
 python Scripts/02_eda.py
 python Scripts/03_tableau_export.py
-\`\`\`
+```
 
 The scripts use paths relative to the project, so the repository does not depend on a particular computer username or folder location.
 
@@ -96,7 +98,7 @@ The scripts use paths relative to the project, so the repository does not depend
 
 The cleaning script:
 
-- Loads and combines the CSV files found in \`Data/\`.
+- Loads and combines the CSV files found in `Data/`.
 - Checks that the required analysis columns are present.
 - Removes exact duplicate rows and duplicate ride IDs.
 - Parses trip start and end timestamps.
@@ -105,7 +107,7 @@ The cleaning script:
 - Excludes trips shorter than one minute or longer than 24 hours.
 - Excludes rows with missing or unsupported customer and bike categories.
 - Creates time-based features for weekday, month, and hour.
-- Saves the cleaned dataset to \`Output/cyclistic_cleaned_final.csv\`.
+- Saves the cleaned dataset to `Output/cyclistic_cleaned_final.csv`.
 
 These are the project's documented cleaning rules. The scripts print row counts so the impact of each step can be reviewed after execution.
 
@@ -119,7 +121,7 @@ The EDA script compares member and casual rider behavior across:
 - Trips by weekday, month, and hour.
 - Average ride duration by weekday, month, and hour.
 
-Summary tables are saved in \`Output/EDA/\`.
+Summary tables are saved in `Output/EDA/`.
 
 ### 3. Tableau preparation and visualization
 
@@ -129,38 +131,38 @@ The Tableau export script creates aggregated CSV files for:
 - Ride counts by weekday, month, and hour.
 - Average ride duration by weekday, month, and hour.
 
-The Tableau workbook and dashboard preview are available in the \`Tableau/\` folder.
+The Tableau workbook and dashboard preview are available in the `Tableau/` folder.
 
+## Results from the 12-month sample
 
-## Results from the currently available sample
+The following figures were calculated by applying the project's documented cleaning logic to the 12 uploaded monthly files (April 2020–March 2021). They are descriptive results from this sample.
 
-The following results were calculated from the nine uploaded monthly files (April–December 2020), after applying the cleaning rules above:
-
-| Metric | Result |
+| Cleaning step | Rows |
 |---|---:|
-| Raw trips loaded | 3,114,796 |
+| Raw trips loaded | 3,489,748 |
 | Exact duplicate rows removed | 0 |
 | Duplicate ride IDs removed | 209 |
 | Invalid/missing timestamps removed | 0 |
-| Trips outside the 1–1,440 minute duration range removed | 57,308 |
-| Final cleaned trips | 3,057,279 |
+| Trips outside the 1–1,440 minute duration range removed | 62,989 |
+| Final cleaned trips | 3,426,550 |
 
 ### Member vs. casual riders
 
-| Customer type | Trips | Share of trips | Average ride duration |
-|---|---:|---:|---:|
-| Casual | 1,296,915 | 42.42% | 37.38 minutes |
-| Member | 1,760,364 | 57.58% | 16.12 minutes |
+| Customer type | Trips | Share of trips | Average ride duration | Median ride duration |
+|---|---:|---:|---:|---:|
+| Casual | 1,407,632 | 41.08% | 36.81 minutes | 21.45 minutes |
+| Member | 2,018,918 | 58.92% | 15.85 minutes | 11.68 minutes |
 
 ### Initial behavioral observations
 
-- Members account for the larger share of trips overall.
-- Casual riders have a substantially longer average ride duration.
-- Casual ride counts exceed member ride counts on Saturdays and Sundays in this sample; member ride counts are higher on each weekday.
+- Members account for the larger share of trips overall (58.92%).
+- Casual riders take considerably longer trips on average: 36.81 minutes compared with 15.85 minutes for members.
+- Member rides are much more concentrated on weekdays. Casual rides are relatively more concentrated on weekends; casual trips exceed member trips on Saturday, while Sunday counts are almost equal.
 - Both customer groups have their highest trip count at 17:00.
-- August has the highest monthly trip volume in the available period.
+- August 2020 has the highest monthly trip volume in the analyzed period, with 608,945 trips.
+- Trip volume drops during winter and rises again in March 2021. This pattern should be interpreted cautiously because the period overlaps with the COVID-19 pandemic.
 
-**Important context:** These records cover April–December 2020, during the COVID-19 period. This nine-month sample cannot establish a full-year seasonal pattern or be treated as representative of normal years. The observations are descriptive and do not establish why customers choose a membership type.
+**Important context:** This is a 12-consecutive-month sample from April 2020 through March 2021, not the 2020 calendar year. The period overlaps with COVID-19 and may not represent normal bike-share demand. The observations are descriptive and do not establish why customers choose a membership type.
 
 ## Business questions to investigate
 
@@ -172,7 +174,7 @@ The following results were calculated from the nine uploaded monthly files (Apri
 
 ## Recommendations to evaluate
 
-Once the latest analysis outputs have been reviewed, potential strategies to test may include:
+Potential strategies to test, subject to further analysis, include:
 
 - Weekend-focused membership campaigns for frequent casual riders.
 - Seasonal promotions during periods of high casual-rider activity.
@@ -188,6 +190,7 @@ Recommendations should be supported by the actual results and, where possible, t
 
 - The source trip CSVs are not stored in this repository; users must download them separately.
 - The analysis describes trip behavior and does not include customer demographics, survey responses, or campaign conversion data.
+- The sample overlaps with the COVID-19 pandemic, which may have affected travel patterns.
 - Ride counts and average ride duration are descriptive measures; they do not establish customer motivation or causation.
 - Re-run the pipeline whenever the source data changes so that the dashboard and reported findings remain consistent.
 
