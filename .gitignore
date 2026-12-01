@@ -2,7 +2,9 @@ Data/*
 !Data/README.md
 
 Output/cyclistic_cleaned_final.csv
+Output/EDA/
 
+.venv/
 .vs/
 __pycache__/
 *.pyc
