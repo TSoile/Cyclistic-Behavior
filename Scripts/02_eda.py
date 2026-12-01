@@ -1,284 +1,173 @@
-# ======================================
-# 02_eda.py
-# Exploratory Data Analysis (EDA)
-# Google Data Analytics Capstone
-# Cyclistic Bike-Share Cyclistic Behavior
-# ======================================
+"""
+Cyclistic Bike-Share Analysis
+Step 2: Explore differences between annual members and casual riders.
+"""
+
+from pathlib import Path
 
 import pandas as pd
 
-# ======================================
-# STEP 1 - LOAD CLEAN DATASET
-# ======================================
 
-path = r"C:\Users\user\Desktop\Cyclistic Behavior\Output\cyclistic_cleaned_final.csv"
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+OUTPUT_DIR = PROJECT_ROOT / "Output"
+INPUT_FILE = OUTPUT_DIR / "cyclistic_cleaned_final.csv"
+EDA_DIR = OUTPUT_DIR / "EDA"
 
-df = pd.read_csv(
-    path,
-    parse_dates=["started_at", "ended_at"]
-)
-
-print("=" * 50)
-print("CLEAN DATASET LOADED")
-print("=" * 50)
-
-print(f"Dataset Shape: {df.shape}")
-
-# ======================================
-# STEP 2 - DATASET INFORMATION
-# ======================================
-
-print("\n" + "=" * 50)
-print("DATASET INFORMATION")
-print("=" * 50)
-
-df.info()
-
-# ======================================
-# STEP 3 - TOTAL RIDES
-# ======================================
-
-print("\n" + "=" * 50)
-print("TOTAL RIDES")
-print("=" * 50)
-
-total_rides = len(df)
-
-print(f"Total Rides: {total_rides:,}")
-
-# ======================================
-# STEP 4 - RIDES BY CUSTOMER TYPE
-# ======================================
-
-print("\n" + "=" * 50)
-print("RIDES BY CUSTOMER TYPE")
-print("=" * 50)
-
-customer_type = df["member_casual"].value_counts()
-
-print(customer_type)
-
-# ======================================
-# STEP 5 - PERCENTAGE OF RIDES
-# ======================================
-
-print("\n" + "=" * 50)
-print("PERCENTAGE OF RIDES")
-print("=" * 50)
-
-customer_percentage = (
-    df["member_casual"]
-    .value_counts(normalize=True)
-    * 100
-).round(2)
-
-print(customer_percentage)
-
-# ======================================
-# STEP 6 - AVERAGE RIDE LENGTH
-# ======================================
-
-print("\n" + "=" * 50)
-print("AVERAGE RIDE LENGTH")
-print("=" * 50)
-
-average_ride = (
-    df.groupby("member_casual")["ride_length"]
-    .mean()
-    .round(2)
-)
-
-print(average_ride)
-
-# ======================================
-# STEP 7 - MEDIAN RIDE LENGTH
-# ======================================
-
-print("\n" + "=" * 50)
-print("MEDIAN RIDE LENGTH")
-print("=" * 50)
-
-median_ride = (
-    df.groupby("member_casual")["ride_length"]
-    .median()
-    .round(2)
-)
-
-print(median_ride)
-
-# ======================================
-# STEP 8 - RIDE LENGTH STATISTICS
-# ======================================
-
-print("\n" + "=" * 50)
-print("RIDE LENGTH STATISTICS")
-print("=" * 50)
-
-ride_stats = (
-    df.groupby("member_casual")["ride_length"]
-    .agg([
-        "count",
-        "mean",
-        "median",
-        "min",
-        "max",
-        "std"
-    ])
-    .round(2)
-)
-
-print(ride_stats)
-
-# ======================================
-# STEP 9 - BIKE TYPE ANALYSIS
-# ======================================
-
-print("\n" + "=" * 50)
-print("BIKE TYPE ANALYSIS")
-print("=" * 50)
-
-bike_type = pd.crosstab(
-    df["rideable_type"],
-    df["member_casual"]
-)
-
-print(bike_type)
-
-# ======================================
-# STEP 10 - RIDES BY WEEKDAY
-# ======================================
-
-print("\n" + "=" * 50)
-print("RIDES BY WEEKDAY")
-print("=" * 50)
-
-weekday_order = [
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
-    "Sunday"
+WEEKDAY_ORDER = [
+    "Monday", "Tuesday", "Wednesday", "Thursday",
+    "Friday", "Saturday", "Sunday",
+]
+MONTH_ORDER = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
 ]
 
-rides_by_weekday = pd.crosstab(
-    df["day_of_week"],
-    df["member_casual"]
-)
 
-rides_by_weekday = rides_by_weekday.reindex(weekday_order)
+def save_table(table: pd.DataFrame, filename: str) -> None:
+    table.to_csv(EDA_DIR / filename, index=False)
 
-print(rides_by_weekday)
 
-# ======================================
-# STEP 11 - AVERAGE RIDE LENGTH BY WEEKDAY
-# ======================================
+def main() -> None:
+    if not INPUT_FILE.exists():
+        raise SystemExit(
+            "Cleaned dataset not found. Run Scripts/01_data_cleaning.py first."
+        )
 
-print("\n" + "=" * 50)
-print("AVERAGE RIDE LENGTH BY WEEKDAY")
-print("=" * 50)
+    df = pd.read_csv(
+        INPUT_FILE,
+        parse_dates=["started_at", "ended_at"],
+    )
+    EDA_DIR.mkdir(parents=True, exist_ok=True)
 
-avg_weekday = (
-    df.groupby(
+    print("=" * 60)
+    print("CYCLISTIC CUSTOMER BEHAVIOR - EXPLORATORY DATA ANALYSIS")
+    print("=" * 60)
+    print(f"Trips included in analysis: {len(df):,}")
+    print(
+        "Date range: "
+        f"{df['started_at'].min()} to {df['started_at'].max()}"
+    )
+
+    # 1. Trips and share by customer type.
+    customer_summary = (
+        df.groupby("member_casual")
+        .agg(
+            total_rides=("ride_id", "count"),
+            average_ride_minutes=("ride_length", "mean"),
+            median_ride_minutes=("ride_length", "median"),
+        )
+        .reset_index()
+    )
+    customer_summary["ride_share_pct"] = (
+        customer_summary["total_rides"]
+        / customer_summary["total_rides"].sum()
+        * 100
+    ).round(2)
+    customer_summary[
+        ["average_ride_minutes", "median_ride_minutes"]
+    ] = customer_summary[
+        ["average_ride_minutes", "median_ride_minutes"]
+    ].round(2)
+    customer_summary = customer_summary.sort_values(
+        "total_rides", ascending=False
+    )
+    save_table(customer_summary, "customer_type_summary.csv")
+
+    print("\nTrips and ride duration by customer type:")
+    print(customer_summary.to_string(index=False))
+
+    # 2. Bike type usage by customer type.
+    bike_type = (
+        df.groupby(["rideable_type", "member_casual"])
+        .size()
+        .reset_index(name="rides")
+    )
+    save_table(bike_type, "bike_type_by_customer.csv")
+
+    # 3. Trip counts by weekday, month, and hour.
+    weekday_rides = (
+        df.groupby(["day_of_week", "member_casual"])
+        .size()
+        .reset_index(name="rides")
+    )
+    weekday_rides["day_of_week"] = pd.Categorical(
+        weekday_rides["day_of_week"],
+        categories=WEEKDAY_ORDER,
+        ordered=True,
+    )
+    weekday_rides = weekday_rides.sort_values(
         ["day_of_week", "member_casual"]
-    )["ride_length"]
-    .mean()
-    .round(2)
-)
+    )
+    save_table(weekday_rides, "rides_by_weekday.csv")
 
-avg_weekday = avg_weekday.reindex(
-    weekday_order,
-    level=0
-)
-
-print(avg_weekday)
-
-# ======================================
-# STEP 12 - RIDES BY MONTH
-# ======================================
-
-print("\n" + "=" * 50)
-print("RIDES BY MONTH")
-print("=" * 50)
-
-month_order = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December"
-]
-
-rides_by_month = pd.crosstab(
-    df["month"],
-    df["member_casual"]
-)
-
-rides_by_month = rides_by_month.reindex(month_order)
-
-print(rides_by_month)
-
-# ======================================
-# STEP 13 - AVERAGE RIDE LENGTH BY MONTH
-# ======================================
-
-print("\n" + "=" * 50)
-print("AVERAGE RIDE LENGTH BY MONTH")
-print("=" * 50)
-
-avg_month = (
-    df.groupby(
+    month_rides = (
+        df.groupby(["month", "member_casual"])
+        .size()
+        .reset_index(name="rides")
+    )
+    month_rides["month"] = pd.Categorical(
+        month_rides["month"],
+        categories=MONTH_ORDER,
+        ordered=True,
+    )
+    month_rides = month_rides.sort_values(
         ["month", "member_casual"]
-    )["ride_length"]
-    .mean()
-    .round(2)
-)
+    )
+    save_table(month_rides, "rides_by_month.csv")
 
-avg_month = avg_month.reindex(
-    month_order,
-    level=0
-)
+    hour_rides = (
+        df.groupby(["hour", "member_casual"])
+        .size()
+        .reset_index(name="rides")
+        .sort_values(["hour", "member_casual"])
+    )
+    save_table(hour_rides, "rides_by_hour.csv")
 
-print(avg_month)
+    # 4. Average trip duration across weekday, month, and hour.
+    weekday_duration = (
+        df.groupby(["day_of_week", "member_casual"])["ride_length"]
+        .mean()
+        .round(2)
+        .reset_index(name="average_ride_minutes")
+    )
+    weekday_duration["day_of_week"] = pd.Categorical(
+        weekday_duration["day_of_week"],
+        categories=WEEKDAY_ORDER,
+        ordered=True,
+    )
+    weekday_duration = weekday_duration.sort_values(
+        ["day_of_week", "member_casual"]
+    )
+    save_table(weekday_duration, "average_duration_by_weekday.csv")
 
-# ======================================
-# STEP 14 - RIDES BY HOUR
-# ======================================
+    month_duration = (
+        df.groupby(["month", "member_casual"])["ride_length"]
+        .mean()
+        .round(2)
+        .reset_index(name="average_ride_minutes")
+    )
+    month_duration["month"] = pd.Categorical(
+        month_duration["month"],
+        categories=MONTH_ORDER,
+        ordered=True,
+    )
+    month_duration = month_duration.sort_values(
+        ["month", "member_casual"]
+    )
+    save_table(month_duration, "average_duration_by_month.csv")
 
-print("\n" + "=" * 50)
-print("RIDES BY HOUR")
-print("=" * 50)
+    hour_duration = (
+        df.groupby(["hour", "member_casual"])["ride_length"]
+        .mean()
+        .round(2)
+        .reset_index(name="average_ride_minutes")
+        .sort_values(["hour", "member_casual"])
+    )
+    save_table(hour_duration, "average_duration_by_hour.csv")
 
-rides_by_hour = pd.crosstab(
-    df["hour"],
-    df["member_casual"]
-)
+    print("\nEDA tables saved to:", EDA_DIR)
+    print("Completed: customer type, bike type, weekday, month, and hour analysis.")
 
-print(rides_by_hour)
 
-# ======================================
-# STEP 15 - AVERAGE RIDE LENGTH BY HOUR
-# ======================================
-
-print("\n" + "=" * 50)
-print("AVERAGE RIDE LENGTH BY HOUR")
-print("=" * 50)
-
-avg_hour = (
-    df.groupby(
-        ["hour", "member_casual"]
-    )["ride_length"]
-    .mean()
-    .round(2)
-)
-
-print(avg_hour)
-
+if __name__ == "__main__":
+    main()
