@@ -1,232 +1,139 @@
-# ======================================
-# 03_tableau_export.py
-# Tableau Data Export
-# Google Data Analytics Capstone
-# Cyclistic Bike-Share Cyclistic Behavior
-# ======================================
+"""
+Cyclistic Bike-Share Analysis
+Step 3: Export summarized CSV files for the Tableau dashboard.
+"""
+
+from pathlib import Path
 
 import pandas as pd
 
-# ======================================
-# LOAD CLEAN DATASET
-# ======================================
 
-path = r"C:\Users\user\Desktop\Cyclistic Behavior\Output\cyclistic_cleaned_final.csv"
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+OUTPUT_DIR = PROJECT_ROOT / "Output"
+INPUT_FILE = OUTPUT_DIR / "cyclistic_cleaned_final.csv"
 
-df = pd.read_csv(
-    path,
-    parse_dates=["started_at", "ended_at"]
-)
-
-# ======================================
-# OUTPUT FOLDER
-# ======================================
-output_folder = r"C:\Users\user\Desktop\Cyclistic Behavior\Output"
-
-print("=" * 50)
-print("EXPORTING TABLEAU FILES")
-print("=" * 50)
-
-# ======================================
-# BIKE TYPE
-# ======================================
-
-bike_type = (
-    df.groupby(
-        ["rideable_type", "member_casual"]
-    )
-    .size()
-    .reset_index(name="rides")
-)
-
-bike_type.to_csv(
-    rf"{output_folder}\tableau_bike_type.csv",
-    index=False,
-    sep=";",
-    encoding="utf-8-sig"
-)
-
-# ======================================
-# RIDES BY WEEKDAY
-# ======================================
-
-weekday = (
-    df.groupby(
-        ["day_of_week", "member_casual"]
-    )
-    .size()
-    .reset_index(name="rides")
-)
-
-weekday_order = [
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
-    "Sunday"
+WEEKDAY_ORDER = [
+    "Monday", "Tuesday", "Wednesday", "Thursday",
+    "Friday", "Saturday", "Sunday",
+]
+MONTH_ORDER = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
 ]
 
-weekday["day_of_week"] = pd.Categorical(
-    weekday["day_of_week"],
-    categories=weekday_order,
-    ordered=True
-)
 
-weekday = weekday.sort_values("day_of_week")
-
-weekday.to_csv(
-    rf"{output_folder}\tableau_weekday_rides.csv",
-    index=False,
-    sep=";",
-    encoding="utf-8-sig"
-)
-
-# ======================================
-# RIDES BY MONTH
-# ======================================
-
-month = (
-    df.groupby(
-        ["month", "member_casual"]
+def export_table(df: pd.DataFrame, filename: str) -> None:
+    df.to_csv(
+        OUTPUT_DIR / filename,
+        index=False,
+        sep=";",
+        encoding="utf-8-sig",
     )
-    .size()
-    .reset_index(name="rides")
-)
+    print(f"Created: {filename}")
 
-month_order = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December"
-]
 
-month["month"] = pd.Categorical(
-    month["month"],
-    categories=month_order,
-    ordered=True
-)
+def main() -> None:
+    if not INPUT_FILE.exists():
+        raise SystemExit(
+            "Cleaned dataset not found. Run Scripts/01_data_cleaning.py first."
+        )
 
-month = month.sort_values("month")
+    df = pd.read_csv(INPUT_FILE)
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-month.to_csv(
-    rf"{output_folder}\tableau_month_rides.csv",
-    index=False,
-    sep=";",
-    encoding="utf-8-sig"
-)
+    print("=" * 55)
+    print("EXPORTING TABLEAU DATA")
+    print("=" * 55)
 
-# ======================================
-# RIDES BY HOUR
-# ======================================
-
-hour = (
-    df.groupby(
-        ["hour", "member_casual"]
+    # Bike type usage by customer type.
+    bike_type = (
+        df.groupby(["rideable_type", "member_casual"])
+        .size()
+        .reset_index(name="rides")
     )
-    .size()
-    .reset_index(name="rides")
-)
+    export_table(bike_type, "tableau_bike_type.csv")
 
-hour = hour.sort_values("hour")
+    # Ride counts by weekday.
+    weekday = (
+        df.groupby(["day_of_week", "member_casual"])
+        .size()
+        .reset_index(name="rides")
+    )
+    weekday["day_of_week"] = pd.Categorical(
+        weekday["day_of_week"],
+        categories=WEEKDAY_ORDER,
+        ordered=True,
+    )
+    weekday = weekday.sort_values(["day_of_week", "member_casual"])
+    export_table(weekday, "tableau_weekday_rides.csv")
 
-hour.to_csv(
-    rf"{output_folder}\tableau_hour_rides.csv",
-    index=False,
-    sep=";",
-    encoding="utf-8-sig"
-)
+    # Ride counts by month.
+    month = (
+        df.groupby(["month", "member_casual"])
+        .size()
+        .reset_index(name="rides")
+    )
+    month["month"] = pd.Categorical(
+        month["month"],
+        categories=MONTH_ORDER,
+        ordered=True,
+    )
+    month = month.sort_values(["month", "member_casual"])
+    export_table(month, "tableau_month_rides.csv")
 
-# ======================================
-# AVERAGE RIDE LENGTH BY WEEKDAY
-# ======================================
+    # Ride counts by hour.
+    hour = (
+        df.groupby(["hour", "member_casual"])
+        .size()
+        .reset_index(name="rides")
+        .sort_values(["hour", "member_casual"])
+    )
+    export_table(hour, "tableau_hour_rides.csv")
 
-avg_weekday = (
-    df.groupby(
+    # Average ride duration by weekday.
+    avg_weekday = (
+        df.groupby(["day_of_week", "member_casual"])["ride_length"]
+        .mean()
+        .round(2)
+        .reset_index(name="avg_ride_length")
+    )
+    avg_weekday["day_of_week"] = pd.Categorical(
+        avg_weekday["day_of_week"],
+        categories=WEEKDAY_ORDER,
+        ordered=True,
+    )
+    avg_weekday = avg_weekday.sort_values(
         ["day_of_week", "member_casual"]
-    )["ride_length"]
-    .mean()
-    .round(2)
-    .reset_index(name="avg_ride_length")
-)
+    )
+    export_table(avg_weekday, "tableau_weekday_avg_length.csv")
 
-avg_weekday["day_of_week"] = pd.Categorical(
-    avg_weekday["day_of_week"],
-    categories=weekday_order,
-    ordered=True
-)
+    # Average ride duration by month.
+    avg_month = (
+        df.groupby(["month", "member_casual"])["ride_length"]
+        .mean()
+        .round(2)
+        .reset_index(name="avg_ride_length")
+    )
+    avg_month["month"] = pd.Categorical(
+        avg_month["month"],
+        categories=MONTH_ORDER,
+        ordered=True,
+    )
+    avg_month = avg_month.sort_values(["month", "member_casual"])
+    export_table(avg_month, "tableau_month_avg_length.csv")
 
-avg_weekday = avg_weekday.sort_values("day_of_week")
+    # Average ride duration by hour.
+    avg_hour = (
+        df.groupby(["hour", "member_casual"])["ride_length"]
+        .mean()
+        .round(2)
+        .reset_index(name="avg_ride_length")
+        .sort_values(["hour", "member_casual"])
+    )
+    export_table(avg_hour, "tableau_hour_avg_length.csv")
 
-avg_weekday.to_csv(
-    rf"{output_folder}\tableau_weekday_avg_length.csv",
-    index=False,
-    sep=";",
-    decimal=",",
-    encoding="utf-8-sig"
-)
+    print("\nAll Tableau exports completed successfully.")
 
-# ======================================
-# AVERAGE RIDE LENGTH BY MONTH
-# ======================================
 
-avg_month = (
-    df.groupby(
-        ["month", "member_casual"]
-    )["ride_length"]
-    .mean()
-    .round(2)
-    .reset_index(name="avg_ride_length")
-)
-
-avg_month["month"] = pd.Categorical(
-    avg_month["month"],
-    categories=month_order,
-    ordered=True
-)
-
-avg_month = avg_month.sort_values("month")
-
-avg_month.to_csv(
-    rf"{output_folder}\tableau_month_avg_length.csv",
-    index=False,
-    sep=";",
-    decimal=",",
-    encoding="utf-8-sig"
-)
-
-# ======================================
-# AVERAGE RIDE LENGTH BY HOUR
-# ======================================
-
-avg_hour = (
-    df.groupby(
-        ["hour", "member_casual"]
-    )["ride_length"]
-    .mean()
-    .round(2)
-    .reset_index(name="avg_ride_length")
-)
-
-avg_hour = avg_hour.sort_values("hour")
-
-avg_hour.to_csv(
-    rf"{output_folder}\tableau_hour_avg_length.csv",
-    index=False,
-    sep=";",
-    decimal=",",
-    encoding="utf-8-sig"
-)
-
-print("\n" + "=" * 50)
-print("TABLEAU EXPORT COMPLETED SUCCESSFULLY")
-print("=" * 50)
+if __name__ == "__main__":
+    main()
